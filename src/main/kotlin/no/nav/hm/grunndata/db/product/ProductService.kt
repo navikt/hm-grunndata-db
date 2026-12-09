@@ -143,7 +143,7 @@ open class ProductService(
             agreements = agreements?.mapNotNull { agree ->
                 val agreement = agreementService.findByIdCached(agree.id)
                 if (agreement != null) {
-                    LOG.info("Found agreement with ${agreement.id}, looking up for post: ${agree.postId}")
+                    LOG.debug("Found agreement with ${agreement.id}, looking up for post: ${agree.postId}")
                     val post = if (agree.postId != null) { agreement.posts.find { it.id == agree.postId } } else null
                     if (post == null) {
                         LOG.warn("Post ${agree.postId} not found for agreement ${agreement.id}, skipping")

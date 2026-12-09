@@ -19,15 +19,17 @@ class SeriesIso22UpdateController(private val seriesRepository: SeriesRepository
     suspend fun mapIsoCode16ToIsoCode22() {
         val series = seriesRepository.findAll()
         series.collect { serie ->
-            isoMapService.mapIso16To22(serie.isoCategory)?.let { iso22 ->
-                if (iso22.verified) {
-                    seriesRepository.update(serie.copy(isoCategory22 = iso22.code22))
-                    productRepository.findBySeriesUUID(serie.id).forEach {
-                        productRepository.update(it.copy(isoCategory22 = iso22.code22))
+            if (serie.isoCategory.isNotBlank()) {
+                isoMapService.mapIso16To22(serie.isoCategory)?.let { isoMap ->
+                    if (isoMap.verified && isoMap.code22.isNotBlank()) {
+                        seriesRepository.update(serie.copy(isoCategory22 = isoMap.code22))
+                        productRepository.findBySeriesUUID(serie.id).forEach {
+                            productRepository.update(it.copy(isoCategory22 = isoMap.code22))
+                        }
                     }
+                } ?: run {
+                    LOG.warn("Could not find mapping for ${serie.isoCategory}")
                 }
-            } ?: run {
-                LOG.warn("Could not find mapping for ${serie.isoCategory}")
             }
         }
     }
