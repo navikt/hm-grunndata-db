@@ -10,6 +10,7 @@ import jakarta.transaction.Transactional
 import kotlinx.coroutines.runBlocking
 import no.nav.hm.grunndata.db.GdbRapidPushService
 import no.nav.hm.grunndata.rapid.dto.SeriesRapidDTO
+import no.nav.hm.grunndata.rapid.dto.SeriesStatus
 import org.slf4j.LoggerFactory
 import java.time.LocalDateTime
 import java.util.*
@@ -61,5 +62,11 @@ open class SeriesService(private val seriesRepository: SeriesRepository,
         seriesRepository.findAll(spec, pageable).map {it.toRapidDTO()}
 
 
-    suspend fun findDeletedSeriesThatDoesNotExist() = seriesRepository.findDeletedSeriesThatDoesNotExist()
+    @Transactional
+    open suspend fun deleteSeries() {
+        seriesRepository.findByStatusAndUpdatedBefore(SeriesStatus.DELETED, LocalDateTime.now().minusMinutes(30)).forEach { series ->
+            LOG.info("Deleting series with id: ${series.id}")
+            seriesRepository.deleteById(series.id)
+        }
+    }
 }
