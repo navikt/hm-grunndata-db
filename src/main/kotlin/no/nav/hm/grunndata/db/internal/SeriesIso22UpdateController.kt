@@ -35,6 +35,7 @@ class SeriesIso22UpdateController(private val seriesRepository: SeriesRepository
                 }
             }
         }
+        LOG.info("Finished mapping isoCategory to isoCategory22 for all series")
     }
 
     fun getLevelFromIsoCode(isoCode: String): Int {
