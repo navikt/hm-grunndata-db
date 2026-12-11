@@ -19,8 +19,4 @@ open class ProductDeleteScheduler(private val productService: ProductService) {
             }
         }
     }
-
-    companion object {
-        private val LOG = org.slf4j.LoggerFactory.getLogger(ProductDeleteScheduler::class.java)
-    }
 }
