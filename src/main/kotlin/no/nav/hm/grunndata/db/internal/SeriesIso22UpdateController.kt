@@ -21,16 +21,29 @@ class SeriesIso22UpdateController(private val seriesRepository: SeriesRepository
         series.collect { serie ->
             if (serie.isoCategory.isNotBlank()) {
                 isoMapService.mapIso16To22(serie.isoCategory)?.let { isoMap ->
-                    if (isoMap.verified && isoMap.code22.isNotBlank()) {
+                    if (isoMap.verified && isoMap.code22.isNotBlank() && getLevelFromIsoCode(serie.isoCategory) == getLevelFromIsoCode(isoMap.code22)) {
                         seriesRepository.update(serie.copy(isoCategory22 = isoMap.code22))
                         productRepository.findBySeriesUUID(serie.id).forEach {
                             productRepository.update(it.copy(isoCategory22 = isoMap.code22))
                         }
                     }
+                    else {
+                        LOG.warn("Mapping for ${serie.isoCategory} is not verified or code22 is blank or level does not match")
+                    }
                 } ?: run {
                     LOG.warn("Could not find mapping for ${serie.isoCategory}")
                 }
             }
+        }
+    }
+
+    fun getLevelFromIsoCode(isoCode: String): Int {
+        return when (isoCode.length) {
+            2 -> 1
+            4 -> 2
+            6 -> 3
+            8 -> 4
+            else -> 0
         }
     }
 
