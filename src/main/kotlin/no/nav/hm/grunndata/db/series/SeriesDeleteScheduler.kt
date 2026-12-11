@@ -8,7 +8,7 @@ import no.nav.hm.micronaut.leaderelection.LeaderOnly
 @Singleton
 open class SeriesDeleteScheduler(private val seriesService: SeriesService) {
 
-    @Scheduled(cron = "0 */5 * * * *")
+    @Scheduled(cron = "0 0 * * * *")
     @LeaderOnly
     open fun deleteSeries() = runBlocking {
         seriesService.deleteSeries()
