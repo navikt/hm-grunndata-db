@@ -31,6 +31,7 @@ services:
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
     networks:
       - grunndata-net
+    restart: on-failure
   zookeeperdb:
     image: confluentinc/cp-zookeeper:7.3.1
     hostname: zookeeper
@@ -43,6 +44,7 @@ services:
       ZOOKEEPER_TICK_TIME: 2000
     networks:
       - grunndata-net
+    restart: on-failure
   opensearchdb:
     image: opensearchproject/opensearch:3.3.0
     hostname: opensearch
@@ -58,6 +60,7 @@ services:
       - "OPENSEARCH_INITIAL_ADMIN_PASSWORD=T3@mM1m3!"
     networks:
       - grunndata-net
+    restart: on-failure
   dashboardsdb:
     depends_on:
       - opensearchdb
@@ -69,5 +72,6 @@ services:
       OPENSEARCH_HOSTS: '["https://opensearch:9200"]'
     networks:
       - grunndata-net
+    restart: on-failure
 networks:
   grunndata-net:
