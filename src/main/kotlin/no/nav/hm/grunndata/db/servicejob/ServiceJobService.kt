@@ -27,20 +27,8 @@ class ServiceJobService(private val repository: ServiceJobRepository,
         repository.findBySupplierId(supplierId)
 
     suspend fun saveAndIndex(serviceJob: ServiceJob): ServiceJob {
-        val saved = repository.findById(serviceJob.id)?.let {
-            repository.update(it.copy(
-                title = serviceJob.title,
-                supplierRef = serviceJob.supplierRef,
-                hmsArtNr = serviceJob.hmsArtNr,
-                isoCategory = serviceJob.isoCategory,
-                published = serviceJob.published,
-                expired = serviceJob.expired,
-                status = serviceJob.status,
-                attributes = serviceJob.attributes,
-                agreements = serviceJob.agreements,
-                updated = serviceJob.updated,
-                updatedBy = serviceJob.updatedBy
-            ))
+        val saved = repository.findById(serviceJob.id)?.let { inDb ->
+            repository.update(serviceJob.copy(id = inDb.id, created = inDb.created, createdBy = inDb.createdBy))
         } ?: repository.save(serviceJob)
         val supplier = supplierService.findByIdCached(serviceJob.supplierId)?.let { supplier ->
             Supplier(
