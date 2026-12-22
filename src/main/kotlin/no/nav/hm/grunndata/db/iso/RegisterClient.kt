@@ -10,13 +10,13 @@ import java.util.UUID
 @Client("\${grunndata.register.url}")
 interface RegisterClient {
 
-    @Get("/api/v1/isocategories")
+    @Get("/internal/v1/isocategories")
     suspend fun getAllIsoCategories(): List<IsoCategoryDTO>
 
-    @Get("/api/v22/isocategories")
+    @Get("/internal/v22/isocategories")
     suspend fun getAllIsoCategoriesV22(): List<IsoCategory22DTO>
 
-    @Get("/api/v22/isomap")
+    @Get("/internal/v22/isomap")
     suspend fun getIsoMapV22(): List<IsoMapDTO>
 }
 
